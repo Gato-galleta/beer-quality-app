@@ -6,7 +6,7 @@ from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 import json
 
-from quality.agents import decision_rules
+from quality.agents import decision_rules, documents as rdd_documents
 from quality.agents.brand_standards import FORMATS, brand_choices
 from quality.agents.parameters import EXAMPLE_LOT, STAGES
 from quality import explainer, records
@@ -28,6 +28,27 @@ def rules_view(request):
         "query": request.GET.get("q", "")[:200],
         "area": request.GET.get("area", ""),
     })
+
+
+@login_required
+def documents_view(request):
+    """Consulta de los documentos de reglas de decision: lista, lector y busqueda."""
+    docs = rdd_documents.listing()
+    query = request.GET.get("q", "").strip()[:200]
+    doc = rdd_documents.get(request.GET.get("doc", "")) if docs else None
+    try:
+        page = max(1, int(request.GET.get("p", 1)))
+    except ValueError:
+        page = 1
+    context = {"docs": docs, "query": query, "doc": None, "results": None}
+    if doc:
+        total = len(doc.get("paginas", []))
+        page = min(page, max(total, 1))
+        context.update(doc=doc, page=page, total=total, content=doc["paginas"][page - 1] if total else None,
+                       prev_page=page - 1 if page > 1 else None, next_page=page + 1 if page < total else None)
+    elif query:
+        context["results"] = rdd_documents.search(query)
+    return render(request, "quality/documentos.html", context)
 
 
 def rules_search_view(request):

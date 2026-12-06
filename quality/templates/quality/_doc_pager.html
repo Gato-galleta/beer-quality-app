@@ -1,0 +1,5 @@
+<nav class="doc-pager" aria-label="Páginas del documento">
+  {% if prev_page %}<a href="{% url 'documents' %}?doc={{ doc.id }}&amp;p={{ prev_page }}">← Anterior</a>{% else %}<span></span>{% endif %}
+  <a href="{% url 'documents' %}">Cerrar documento</a>
+  {% if next_page %}<a href="{% url 'documents' %}?doc={{ doc.id }}&amp;p={{ next_page }}">Siguiente →</a>{% else %}<span></span>{% endif %}
+</nav>

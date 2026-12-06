@@ -1,0 +1,97 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f4ee">
+  <title>Documentos | Fermenta</title>
+  <link rel="stylesheet" href="{% static 'quality/dashboard.css' %}?v={% now 'U' %}">
+  <link rel="stylesheet" href="{% static 'quality/reglas.css' %}?v={% now 'U' %}">
+  <link rel="stylesheet" href="{% static 'quality/documentos.css' %}?v={% now 'U' %}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Fermenta, inicio">
+      <span class="brand-mark" aria-hidden="true">F</span>
+      <span>FERMENTA<span class="brand-divider">/</span><span class="brand-subtitle">CONTROL DE CALIDAD</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Secciones">
+      <a href="{% url 'dashboard' %}">Análisis de lote</a>
+      <a href="{% url 'rules' %}">Reglas de decisión</a>
+      <a href="{% url 'documents' %}" aria-current="page">Documentos</a>
+    </nav>
+    <div class="account-bar">
+      <span class="account-name">{{ request.user.get_username }}</span>
+      <form action="{% url 'logout' %}" method="post">
+        {% csrf_token %}
+        <button class="logout-button" type="submit" aria-label="Cerrar sesión" title="Cerrar sesión">↗</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">CONSULTA · DOCUMENTOS DE REGLAS DE DECISIÓN</p>
+      <h1 id="page-title">Los documentos,<br><em>tal como están</em>.</h1>
+      <p class="intro-copy">Consulta de solo lectura. Busca una palabra en todos los documentos o abre uno para leerlo página a página. Los nombres de marcas y de personas están reemplazados.</p>
+    </section>
+
+    {% if not docs %}
+    <p class="form-error">No hay documentos cargados. Falta el archivo de documentos de la planta.</p>
+    {% else %}
+    <form class="ask-form" method="get" action="{% url 'documents' %}" role="search">
+      <label for="doc-q" class="ask-label">Buscar en todos los documentos{% if doc %} (o solo en «{{ doc.tema }}»){% endif %}</label>
+      <div class="ask-row">
+        <input id="doc-q" name="q" type="search" autocomplete="off" maxlength="200" value="{{ query }}" placeholder="Ej.: pH macerado, etiqueta, soda cáustica">
+        <button class="submit-button" type="submit"><span>Buscar</span><span class="button-arrow" aria-hidden="true">→</span></button>
+      </div>
+    </form>
+
+    <div class="rules-layout">
+      <section class="rules-main" aria-label="Contenido">
+        {% if doc %}
+          <p class="eyebrow">{{ doc.area|upper }} · {{ doc.codigo }}</p>
+          <h2 class="doc-title">{{ doc.titulo }}</h2>
+          <p class="doc-meta">Vigente desde {{ doc.vigente }} · Página {{ page }} de {{ total }}</p>
+          {% include "quality/_doc_pager.html" %}
+          {% if content %}
+            {% if content.texto %}<div class="doc-text">{{ content.texto|linebreaks }}</div>{% endif %}
+            {% for table in content.tablas %}
+            <div class="doc-table-wrap" tabindex="0" role="region" aria-label="Tabla {{ forloop.counter }} de la página {{ page }}">
+              <table class="doc-table">
+                {% for row in table %}<tr>{% for cell in row %}<{% if forloop.parentloop.first %}th{% else %}td{% endif %}>{{ cell }}</{% if forloop.parentloop.first %}th{% else %}td{% endif %}>{% endfor %}</tr>{% endfor %}
+              </table>
+            </div>
+            {% endfor %}
+          {% endif %}
+          {% include "quality/_doc_pager.html" %}
+        {% elif results is not None %}
+          <p class="answer-state">{% if results %}{{ results|length }} página{{ results|length|pluralize }} con «{{ query }}».{% else %}No hay páginas con «{{ query }}». Prueba con otra palabra.{% endif %}</p>
+          {% for r in results %}
+          <a class="doc-hit" href="{% url 'documents' %}?doc={{ r.id }}&amp;p={{ r.pagina }}">
+            <strong>{{ r.titulo }}</strong><span class="rule-area">{{ r.area }} · página {{ r.pagina }}</span>
+            <span class="hit-snippet">{{ r.fragmento }}</span>
+          </a>
+          {% endfor %}
+        {% else %}
+          <p class="answer-state">Elige un documento de la lista o escribe una búsqueda.</p>
+        {% endif %}
+      </section>
+
+      <aside class="levels-panel" aria-label="Lista de documentos">
+        <p class="eyebrow">DOCUMENTOS ({{ docs|length }})</p>
+        <ul class="docs">
+          {% for d in docs %}
+          <li><a class="doc-link" href="{% url 'documents' %}?doc={{ d.id }}"><strong>{{ d.tema }}</strong><span>{{ d.area }} · {{ d.codigo }} · {{ d.paginas }} pág.</span></a></li>
+          {% endfor %}
+        </ul>
+        <p class="levels-note">Copia de consulta. El documento vigente y firmado es el del sistema de la planta; ante una duda, avisa al Soporte de Calidad.</p>
+      </aside>
+    </div>
+    {% endif %}
+
+    <footer class="page-footer"><span>FERMENTA · DOCUMENTOS DE CONSULTA</span><span>SOLO LECTURA · SIN CONEXIÓN EXTERNA</span></footer>
+  </main>
+</body>
+</html>

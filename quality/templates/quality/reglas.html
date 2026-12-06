@@ -19,6 +19,7 @@
     <nav class="main-nav" aria-label="Secciones">
       <a href="{% url 'dashboard' %}">Análisis de lote</a>
       <a href="{% url 'rules' %}" aria-current="page">Reglas de decisión</a>
+      <a href="{% url 'documents' %}">Documentos</a>
     </nav>
     <div class="account-bar">
       <span class="account-name">{{ request.user.get_username }}</span>
