@@ -36,6 +36,7 @@ def build_document(record):
         "decision": record.decision,
         "huella_resultado": fingerprint(record.result),
         "decision_especialista": specialist_decision(record),
+        "explicacion": record.explanation or None,
         "mediciones": record.measurements,
         "resultado": record.result,
     }

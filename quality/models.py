@@ -26,6 +26,9 @@ class LotAnalysis(models.Model):
     )
     final_at = models.DateTimeField("confirmado el", null=True, blank=True)
 
+    # Explicacion en lenguaje natural (LLM o plantilla). No altera la recomendacion ni su huella.
+    explanation = models.JSONField("explicación", default=dict, blank=True)
+
     class Meta:
         ordering = ["created_at", "id"]
         verbose_name = "análisis de lote"

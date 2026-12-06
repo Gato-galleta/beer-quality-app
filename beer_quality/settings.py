@@ -31,11 +31,18 @@ SECRET_KEY = os.environ.get(
 # En el servidor se define DEBUG=0; en tu computador queda activo.
 DEBUG = os.environ.get('DEBUG', '1') == '1'
 
+# Falla cerrado: en el servidor (DEBUG=0) no se acepta la clave de desarrollo
+if not DEBUG and SECRET_KEY.startswith('django-insecure-'):
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured('Define la variable de entorno SECRET_KEY en el servidor.')
+
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
-_host = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
-if _host:
-    ALLOWED_HOSTS.append(_host)
-    CSRF_TRUSTED_ORIGINS = ['https://' + _host]
+# Dominio publico del servidor (Render lo entrega solo; en PythonAnywhere se define EXTRA_HOST)
+CSRF_TRUSTED_ORIGINS = []
+for _host in (os.environ.get('RENDER_EXTERNAL_HOSTNAME'), os.environ.get('EXTRA_HOST')):
+    if _host:
+        ALLOWED_HOSTS.append(_host)
+        CSRF_TRUSTED_ORIGINS.append('https://' + _host)
 
 
 # Application definition
@@ -132,6 +139,12 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Cookies seguras cuando la aplicacion corre en el servidor (DEBUG=0); detras del proxy HTTPS de Render
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Carpeta donde se guarda un archivo JSON por cada analisis de lote (trazabilidad)
 ANALYSIS_LOG_DIR = Path(os.environ.get('ANALYSIS_LOG_DIR', BASE_DIR / 'registros'))

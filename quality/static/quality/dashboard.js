@@ -116,8 +116,44 @@ function renderResult(result) {
     link.textContent = "Ver registro JSON";
     stageNote.append(" ", link);
   }
+  showExplain(result);
   stageSummary.hidden = false;
 }
+
+const explainBox = document.querySelector("#explain");
+const explainButton = document.querySelector("#explain-button");
+const explainText = document.querySelector("#explain-text");
+const explainSource = document.querySelector("#explain-source");
+let explainRecord = null;
+
+function showExplain(result) {
+  explainRecord = result.registro ? result.registro.id : null;
+  explainText.textContent = "";
+  explainSource.textContent = "";
+  explainButton.disabled = false;
+  explainBox.hidden = explainRecord === null;
+}
+
+explainButton.addEventListener("click", async () => {
+  if (explainRecord === null) return;
+  explainButton.disabled = true;
+  explainText.textContent = "Generando explicación…";
+  try {
+    const response = await fetch(`/quality/registros/${explainRecord}/explicacion/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": form.elements.csrfmiddlewaretoken.value },
+      body: "{}",
+    });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error || "No se pudo generar la explicación.");
+    const e = body.explicacion;
+    explainText.textContent = e.texto;
+    explainSource.textContent = (e.fuente === "llm" ? `Generada por IA (${e.modelo}). ` : "Explicación automática por plantilla. ") + e.aviso;
+  } catch (error) {
+    explainText.textContent = error.message;
+    explainButton.disabled = false;
+  }
+});
 
 document.querySelector("#example-button").addEventListener("click", () => {
   form.reset();

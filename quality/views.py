@@ -9,7 +9,7 @@ import json
 from quality.agents import decision_rules
 from quality.agents.brand_standards import FORMATS, brand_choices
 from quality.agents.parameters import EXAMPLE_LOT, STAGES
-from quality import records
+from quality import explainer, records
 from quality.models import LotAnalysis
 
 
@@ -188,3 +188,24 @@ def confirm_view(request, record_id):
     except OSError:
         pass
     return JsonResponse({"decision_especialista": records.specialist_decision(record)})
+
+
+@require_POST
+def explain_view(request, record_id):
+    """Explicacion en lenguaje natural del resultado (LLM si esta habilitado; si no, plantilla).
+
+    Solo explica: no cambia la recomendacion. Se genera una vez y queda en el registro.
+    """
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Inicia sesión para ver la explicación."}, status=401)
+    record = LotAnalysis.objects.filter(pk=record_id).first()
+    if record is None:
+        return JsonResponse({"error": "Registro no encontrado."}, status=404)
+    if not record.explanation:
+        record.explanation = explainer.explain(record.result)
+        record.save(update_fields=["explanation"])
+        try:
+            records.write_file(record)
+        except OSError:
+            pass
+    return JsonResponse({"explicacion": record.explanation}, json_dumps_params={"ensure_ascii": False})

@@ -214,3 +214,9 @@ h1 em { color: var(--green); font-weight: 500; }
 .specialist-msg { margin: 10px 0 0; color: #c0cabe; font-size: 11px; line-height: 1.55; }
 .specialist-msg.is-error { color: #f2a89a; }
 .specialist-msg strong { color: #f7f7ec; }
+
+.explain { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(217, 229, 212, .18); }
+.explain-button { background: transparent; color: var(--lime); border: 1px solid currentColor; border-radius: 6px; padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+.explain-button:disabled { opacity: .6; cursor: default; }
+.explain-text { margin: 12px 0 6px; line-height: 1.55; }
+.explain-source { margin: 0; font-size: .78rem; opacity: .7; }
