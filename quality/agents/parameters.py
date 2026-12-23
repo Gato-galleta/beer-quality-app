@@ -147,6 +147,6 @@ EXAMPLE_LOT = {
                     "conductividad": 2000},
     "envasado": {"densidad": 1.012, "alcohol": 5.2, "co2": 5.2, "ph": 4.4, "o2": 20,
                  "amargor": 20, "color": 8, "temperatura": 3, "test_pasteurizacion": 20,
-                 "diacetilo": 0.02},
+                 "diacetilo": 0.02, "conductividad": 2000},
     "logistica": {"pallets_total": 20, "pallets_ok": 19},
 }
