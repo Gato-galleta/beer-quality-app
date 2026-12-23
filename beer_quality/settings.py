@@ -149,6 +149,17 @@ if not DEBUG:
 # Carpeta donde se guarda un archivo JSON por cada analisis de lote (trazabilidad)
 ANALYSIS_LOG_DIR = Path(os.environ.get('ANALYSIS_LOG_DIR', BASE_DIR / 'registros'))
 
+# Aviso por correo con el resumen de cada analisis (Gmail). Todo viene de variables de entorno;
+# si no estan definidas, no se envia nada. La clave es una "contrasena de aplicacion" de Google.
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 10
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+ANALYSIS_NOTIFY_TO = os.environ.get('ANALYSIS_NOTIFY_TO', '')
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 

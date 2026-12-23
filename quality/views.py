@@ -9,7 +9,7 @@ import json
 from quality.agents import decision_rules, documents as rdd_documents
 from quality.agents.brand_standards import FORMATS, brand_choices
 from quality.agents.parameters import EXAMPLE_LOT, STAGES
-from quality import explainer, records
+from quality import explainer, notify, records
 from quality.models import LotAnalysis
 
 
@@ -121,6 +121,8 @@ def predict_view(request):
             saved_file = records.write_file(record) is not None
         except OSError:
             saved_file = False
+        notify.notify_analysis(
+            result, record, request.build_absolute_uri(f"/quality/registros/{record.id}.json"))
         response = dict(result)
         response["registro"] = {
             "id": record.id, "lote": lot_code, "fecha": record.created_at.isoformat(),
