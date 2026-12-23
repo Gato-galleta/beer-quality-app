@@ -32,3 +32,16 @@ class NotifyTests(SimpleTestCase):
     @override_settings(EMAIL_BACKEND="nada.que.no.existe")
     def test_falla_no_lanza(self):
         self.assertFalse(notify.notify_analysis(RESULT, FakeRecord()))
+
+
+class RddCheckTests(SimpleTestCase):
+    def test_etapa_sin_area_avisa_sin_rdd(self):
+        from quality import rdd_check
+        result = {"stages": [{"stage": "agua", "label": "Agua",
+                              "parameters": [{"key": "ph", "label": "pH", "status": "fuera_de_rango"},
+                                             {"key": "x", "label": "X", "status": "dentro_de_estandar"}]}]}
+        missing = rdd_check.missing_rdd(result)
+        self.assertEqual(len(missing), 1)
+        self.assertEqual(missing[0]["parametro"], "pH")
+        self.assertIn("No se encontró la regla de decisión", rdd_check.message(missing))
+        self.assertEqual(rdd_check.message([]), "")

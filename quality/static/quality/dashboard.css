@@ -220,3 +220,5 @@ h1 em { color: var(--green); font-weight: 500; }
 .explain-button:disabled { opacity: .6; cursor: default; }
 .explain-text { margin: 12px 0 6px; line-height: 1.55; }
 .explain-source { margin: 0; font-size: .78rem; opacity: .7; }
+
+.rdd-warning { margin: 0.75rem 0 0; padding: 0.6rem 0.8rem; border-left: 3px solid #d9a441; background: rgba(217, 164, 65, 0.12); font-size: 0.9rem; }

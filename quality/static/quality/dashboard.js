@@ -116,6 +116,16 @@ function renderResult(result) {
     link.textContent = "Ver registro JSON";
     stageNote.append(" ", link);
   }
+  stageSummary.querySelector(".rdd-warning")?.remove();
+  if (result.sin_rdd && result.sin_rdd.length) {
+    const warn = document.createElement("p");
+    warn.className = "rdd-warning";
+    warn.setAttribute("role", "alert");
+    warn.textContent = "Aviso: no se encontró la regla de decisión (RDD) para " +
+      result.sin_rdd.map((m) => `${m.parametro} (${m.etapa}, ${m.motivo})`).join("; ") +
+      ". Consulta al especialista o al área de calidad.";
+    stageNote.after(warn);
+  }
   showExplain(result);
   stageSummary.hidden = false;
 }

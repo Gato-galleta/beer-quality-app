@@ -9,7 +9,7 @@ import json
 from quality.agents import decision_rules, documents as rdd_documents
 from quality.agents.brand_standards import FORMATS, brand_choices
 from quality.agents.parameters import EXAMPLE_LOT, STAGES
-from quality import explainer, notify, records
+from quality import explainer, notify, rdd_check, records
 from quality.models import LotAnalysis
 
 
@@ -121,9 +121,15 @@ def predict_view(request):
             saved_file = records.write_file(record) is not None
         except OSError:
             saved_file = False
+        try:
+            sin_rdd = rdd_check.missing_rdd(result)
+        except Exception:  # es solo un aviso; no debe romper el analisis
+            sin_rdd = []
         notify.notify_analysis(
-            result, record, request.build_absolute_uri(f"/quality/registros/{record.id}.json"))
+            result, record, request.build_absolute_uri(f"/quality/registros/{record.id}.json"),
+            rdd_message=rdd_check.message(sin_rdd))
         response = dict(result)
+        response["sin_rdd"] = sin_rdd
         response["registro"] = {
             "id": record.id, "lote": lot_code, "fecha": record.created_at.isoformat(),
             "huella": records.fingerprint(record.result), "archivo_guardado": saved_file,

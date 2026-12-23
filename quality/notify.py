@@ -12,7 +12,7 @@ from django.core.mail import send_mail
 logger = logging.getLogger(__name__)
 
 
-def build_summary(result, record, record_url=""):
+def build_summary(result, record, record_url="", rdd_message=""):
     """Texto del resumen (mismos datos que ve el usuario en pantalla)."""
     lines = [
         f"Analisis #{record.id}" + (f" (lote {record.lot_code})" if record.lot_code else ""),
@@ -30,11 +30,13 @@ def build_summary(result, record, record_url=""):
         lines.append(text + ".")
     if record_url:
         lines.append(f"Registro JSON: {record_url}")
+    if rdd_message:
+        lines.append("AVISO: " + rdd_message)
     lines.append("La decision final es del especialista.")
     return "\n".join(lines)
 
 
-def notify_analysis(result, record, record_url=""):
+def notify_analysis(result, record, record_url="", rdd_message=""):
     """Envia el resumen. Devuelve True si se envio; nunca lanza excepciones."""
     recipient = getattr(settings, "ANALYSIS_NOTIFY_TO", "")
     if not recipient or not getattr(settings, "EMAIL_HOST_USER", ""):
@@ -42,7 +44,7 @@ def notify_analysis(result, record, record_url=""):
     try:
         send_mail(
             subject=f"Decision IA - analisis #{record.id}: {result.get('decision', '')}",
-            message=build_summary(result, record, record_url),
+            message=build_summary(result, record, record_url, rdd_message),
             from_email=settings.EMAIL_HOST_USER,
             recipient_list=[recipient],
             fail_silently=False,
