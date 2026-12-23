@@ -45,3 +45,21 @@ class RddCheckTests(SimpleTestCase):
         self.assertEqual(missing[0]["parametro"], "pH")
         self.assertIn("No se encontró la regla de decisión", rdd_check.message(missing))
         self.assertEqual(rdd_check.message([]), "")
+
+
+class ExportsTests(SimpleTestCase):
+    def test_safe_evita_formulas(self):
+        from quality import exports
+        self.assertEqual(exports._safe("=1+1"), "'=1+1")
+        self.assertEqual(exports._safe("lote A"), "lote A")
+
+    def test_registra_consulta_en_archivo(self):
+        import json, tempfile
+        from pathlib import Path
+        from quality import exports
+        with tempfile.TemporaryDirectory() as tmp, override_settings(ANALYSIS_LOG_DIR=Path(tmp)):
+            exports.log_guide_query(None, "o2 alto", "llenadora", [{"id": "R1"}])
+            line = (Path(tmp) / exports.QUERIES_FILE).read_text(encoding="utf-8").strip()
+            entry = json.loads(line)
+            self.assertEqual(entry["regla_principal"], "R1")
+            self.assertTrue(entry["encontro_regla"])

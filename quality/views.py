@@ -9,7 +9,7 @@ import json
 from quality.agents import decision_rules, documents as rdd_documents
 from quality.agents.brand_standards import FORMATS, brand_choices
 from quality.agents.parameters import EXAMPLE_LOT, STAGES
-from quality import explainer, notify, rdd_check, records
+from quality import exports, explainer, notify, rdd_check, records
 from quality.models import LotAnalysis
 
 
@@ -60,7 +60,22 @@ def rules_search_view(request):
         results = decision_rules.search(query, area=area, limit=200 if area and not query.strip() else 8)
     except ValueError as error:
         return JsonResponse({"error": str(error)}, status=400)
+    exports.log_guide_query(request.user, query, area, results)
     return JsonResponse({"query": query, "area": area, "resultados": results})
+
+
+def export_analyses_view(request):
+    """CSV con todos los analisis guardados (para analisis estadistico en Excel)."""
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Inicia sesión para exportar."}, status=401)
+    return exports.analyses_csv(LotAnalysis.objects.select_related("user").order_by("created_at", "id"))
+
+
+def export_queries_view(request):
+    """CSV con las consultas hechas a la guia de reglas."""
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Inicia sesión para exportar."}, status=401)
+    return exports.queries_csv()
 
 
 CONFIRM_PERMISSION = "quality.confirm_lotanalysis"
